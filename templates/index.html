@@ -1,0 +1,172 @@
+{% extends "layout.html" %}
+
+{% block title %}首页 - 银行储蓄管理系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <!-- 欢迎横幅 -->
+        <div class="card border-0 shadow-lg mb-5">
+            <div class="card-body text-center py-5">
+                <h1 class="display-4 text-primary mb-4">
+                    <i class="bi bi-bank2"></i>
+                    欢迎使用银行储蓄管理系统
+                </h1>
+                <p class="lead mb-4">
+                    安全、便捷、高效的在线银行管理平台<br>
+                    随时随地管理您的资金
+                </p>
+                
+                {% if not current_user.is_authenticated %}
+                    <div class="mt-4">
+                        <a href="{{ url_for('login_page') }}" class="btn btn-primary btn-lg me-3 px-4">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>用户登录
+                        </a>
+                        <a href="{{ url_for('admin_login_page') }}" class="btn btn-outline-primary btn-lg px-4">
+                            <i class="bi bi-shield-lock me-2"></i>管理员登录
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="mt-4">
+                        {% if hasattr(current_user, 'admin_id') %}
+                            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary btn-lg px-4">
+                                <i class="bi bi-speedometer2 me-2"></i>进入管理面板
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('user_dashboard') }}" class="btn btn-primary btn-lg px-4">
+                                <i class="bi bi-wallet2 me-2"></i>进入我的账户
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 功能特色 -->
+        <div class="row mt-5">
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-primary bg-gradient text-white rounded-circle p-3 mb-3 mx-auto" style="width: 70px; height: 70px;">
+                            <i class="bi bi-shield-check fs-3"></i>
+                        </div>
+                        <h4 class="card-title">安全保障</h4>
+                        <p class="card-text text-muted">
+                            多重加密保护，24小时安全监控
+                            确保您的资金和信息安全
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-success bg-gradient text-white rounded-circle p-3 mb-3 mx-auto" style="width: 70px; height: 70px;">
+                            <i class="bi bi-lightning-charge fs-3"></i>
+                        </div>
+                        <h4 class="card-title">便捷操作</h4>
+                        <p class="card-text text-muted">
+                            在线转账、实时查询
+                            随时随地管理您的账户
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-info bg-gradient text-white rounded-circle p-3 mb-3 mx-auto" style="width: 70px; height: 70px;">
+                            <i class="bi bi-graph-up fs-3"></i>
+                        </div>
+                        <h4 class="card-title">智能管理</h4>
+                        <p class="card-text text-muted">
+                            详细的交易记录
+                            清晰的资金流向分析
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 快速链接 -->
+        {% if current_user.is_authenticated %}
+        <div class="row mt-5">
+            <div class="col-12">
+                <h3 class="mb-4">快速操作</h3>
+                <div class="row g-3">
+                    {% if hasattr(current_user, 'admin_id') %}
+                        <div class="col-md-3 col-6">
+                            <a href="{{ url_for('create_account_page') }}" class="btn btn-outline-primary w-100 h-100 py-3">
+                                <i class="bi bi-person-plus fs-1 mb-2 d-block"></i>
+                                用户开户
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <a href="{{ url_for('user_list_page') }}" class="btn btn-outline-success w-100 h-100 py-3">
+                                <i class="bi bi-people fs-1 mb-2 d-block"></i>
+                                用户管理
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <a href="{{ url_for('statistics_page') }}" class="btn btn-outline-info w-100 h-100 py-3">
+                                <i class="bi bi-graph-up fs-1 mb-2 d-block"></i>
+                                数据统计
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <a href="{{ url_for('reset_password_page') }}" class="btn btn-outline-warning w-100 h-100 py-3">
+                                <i class="bi bi-key fs-1 mb-2 d-block"></i>
+                                密码重置
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="col-md-3 col-6">
+                            <a href="{{ url_for('transfer_page') }}" class="btn btn-outline-primary w-100 h-100 py-3">
+                                <i class="bi bi-arrow-left-right fs-1 mb-2 d-block"></i>
+                                转账汇款
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <a href="{{ url_for('transactions_page') }}" class="btn btn-outline-success w-100 h-100 py-3">
+                                <i class="bi bi-journal-text fs-1 mb-2 d-block"></i>
+                                交易记录
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <a href="{{ url_for('user_dashboard') }}" class="btn btn-outline-info w-100 h-100 py-3">
+                                <i class="bi bi-wallet2 fs-1 mb-2 d-block"></i>
+                                账户总览
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <a href="{{ url_for('user_dashboard') }}" class="btn btn-outline-warning w-100 h-100 py-3">
+                                <i class="bi bi-person-circle fs-1 mb-2 d-block"></i>
+                                我的信息
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .feature-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .card {
+        transition: transform 0.3s ease;
+    }
+    .card:hover {
+        transform: translateY(-5px);
+    }
+</style>
+{% endblock %}

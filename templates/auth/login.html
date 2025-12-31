@@ -1,0 +1,157 @@
+{% extends "layout.html" %}
+
+{% block title %}用户登录 - 银行储蓄管理系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow-lg">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <h2 class="card-title text-primary">
+                        <i class="bi bi-person-circle me-2"></i>用户登录
+                    </h2>
+                    <p class="text-muted">请输入您的用户名和密码</p>
+                </div>
+                
+                <form id="loginForm" onsubmit="login(event)">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">
+                            <i class="bi bi-person me-1"></i>用户名
+                        </label>
+                        <input type="text" class="form-control form-control-lg" id="username" 
+                               placeholder="请输入用户名" required>
+                        <div class="form-text">请输入您注册时设置的用户名</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">
+                            <i class="bi bi-lock me-1"></i>密码
+                        </label>
+                        <input type="password" class="form-control form-control-lg" id="password" 
+                               placeholder="请输入密码" required>
+                        <div class="form-text">
+                            <a href="#" class="text-decoration-none" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">
+                                忘记密码？
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="remember">
+                        <label class="form-check-label" for="remember">记住我</label>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>登录
+                        </button>
+                        <a href="{{ url_for('admin_login_page') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-shield-lock me-2"></i>管理员登录
+                        </a>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <p class="mb-0">还没有账户？</p>
+                        <a href="{{ url_for('register_page') }}" class="text-decoration-none">
+                            <i class="bi bi-person-plus me-1"></i>立即注册
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 系统信息 -->
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">
+                    <i class="bi bi-info-circle me-1"></i>测试账户
+                </h6>
+                <ul class="list-unstyled mb-0">
+                    <li><small>用户名: <code>user1</code></small></li>
+                    <li><small>密码: <code>Zhangsan123</code></small></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 忘记密码模态框 -->
+<div class="modal fade" id="forgotPasswordModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-question-circle me-2"></i>忘记密码
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>请联系银行管理员重置您的密码：</p>
+                <ul>
+                    <li>前往银行柜台办理</li>
+                    <li>拨打客服热线：95599</li>
+                    <li>联系您的客户经理</li>
+                </ul>
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    出于安全考虑，本系统不支持用户自助重置密码。
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    async function login(event) {
+        event.preventDefault();
+        
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const remember = document.getElementById('remember').checked;
+        
+        // 禁用按钮，显示加载状态
+        const submitBtn = event.target.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>登录中...';
+        submitBtn.disabled = true;
+        
+        try {
+            const response = await axios.post('/api/auth/user/login', {
+                username: username,
+                password: password,
+                remember: remember
+            });
+            
+            if (response.data.success) {
+                showMessage('success', '登录成功！正在跳转...');
+                setTimeout(() => {
+                    window.location.href = '/user/dashboard';
+                }, 1500);
+            } else {
+                showMessage('danger', response.data.message || '登录失败');
+            }
+        } catch (error) {
+            console.error('登录错误:', error);
+            if (error.response) {
+                showMessage('danger', error.response.data.message || '登录失败');
+            } else {
+                showMessage('danger', '网络错误，请检查连接');
+            }
+        } finally {
+            // 恢复按钮状态
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        }
+    }
+    
+    // 回车键提交
+    document.getElementById('loginForm').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+            login(e);
+        }
+    });
+</script>
+{% endblock %}

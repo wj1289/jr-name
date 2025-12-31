@@ -1,0 +1,580 @@
+{% extends "layout.html" %}
+
+{% block title %}转账汇款 - 银行储蓄管理系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-lg">
+            <div class="card-body p-4">
+                <div class="text-center mb-5">
+                    <h2 class="card-title text-primary">
+                        <i class="bi bi-arrow-left-right me-2"></i>转账汇款
+                    </h2>
+                    <p class="text-muted">安全、快捷的转账服务</p>
+                </div>
+                
+                <!-- 转账步骤 -->
+                <div class="mb-5">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="step-item text-center" style="flex: 1;">
+                            <div class="step-number bg-primary text-white rounded-circle mx-auto mb-2" 
+                                 style="width: 40px; height: 40px; line-height: 40px;">1</div>
+                            <div class="step-title">填写信息</div>
+                        </div>
+                        <div class="step-line flex-grow-1 mx-2" style="height: 2px; background-color: #dee2e6;"></div>
+                        <div class="step-item text-center" style="flex: 1;">
+                            <div class="step-number bg-secondary text-white rounded-circle mx-auto mb-2" 
+                                 style="width: 40px; height: 40px; line-height: 40px;">2</div>
+                            <div class="step-title">确认转账</div>
+                        </div>
+                        <div class="step-line flex-grow-1 mx-2" style="height: 2px; background-color: #dee2e6;"></div>
+                        <div class="step-item text-center" style="flex: 1;">
+                            <div class="step-number bg-secondary text-white rounded-circle mx-auto mb-2" 
+                                 style="width: 40px; height: 40px; line-height: 40px;">3</div>
+                            <div class="step-title">完成</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 转账表单 -->
+                <form id="transferForm" onsubmit="submitTransfer(event)">
+                    <div class="row mb-4">
+                        <!-- 我的账户信息 -->
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0"><i class="bi bi-person-circle me-2"></i>我的账户</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">姓名</label>
+                                        <input type="text" class="form-control" value="{{ current_user.real_name }}" disabled>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">卡号</label>
+                                        <input type="text" class="form-control" value="{{ current_user.card_number }}" disabled>
+                                    </div>
+                                    <div class="mb-0">
+                                        <label class="form-label">可用余额</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">¥</span>
+                                            <input type="text" class="form-control" id="myBalance" value="加载中..." disabled>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 转账信息 -->
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0"><i class="bi bi-send me-2"></i>转账信息</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="toCard" class="form-label">
+                                            对方卡号
+                                            <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="toCard" 
+                                                   placeholder="请输入对方银行卡号" required>
+                                            <button class="btn btn-outline-secondary" type="button" onclick="verifyAccount()">
+                                                <i class="bi bi-search"></i>
+                                            </button>
+                                        </div>
+                                        <div class="form-text" id="accountInfo" style="min-height: 20px;"></div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="amount" class="form-label">
+                                            转账金额
+                                            <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">¥</span>
+                                            <input type="number" class="form-control" id="amount" 
+                                                   placeholder="0.00" min="0.01" step="0.01" required>
+                                        </div>
+                                        <div class="form-text">单笔转账限额：1,000,000元</div>
+                                    </div>
+                                    
+                                    <div class="mb-0">
+                                        <label for="description" class="form-label">转账说明</label>
+                                        <textarea class="form-control" id="description" rows="2" 
+                                                  placeholder="请输入转账说明（可选）"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 转账摘要 -->
+                    <div class="card mb-4" id="transferSummary" style="display: none;">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0"><i class="bi bi-receipt me-2"></i>转账摘要</h6>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-sm mb-0">
+                                <tbody>
+                                    <tr>
+                                        <th width="120">转出账户</th>
+                                        <td id="summaryFrom">{{ current_user.card_number }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>转入账户</th>
+                                        <td id="summaryTo">--</td>
+                                    </tr>
+                                    <tr>
+                                        <th>转账金额</th>
+                                        <td id="summaryAmount" class="fw-bold">--</td>
+                                    </tr>
+                                    <tr>
+                                        <th>转账说明</th>
+                                        <td id="summaryDesc">--</td>
+                                    </tr>
+                                    <tr>
+                                        <th>手续费</th>
+                                        <td class="text-success">¥0.00</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- 按钮 -->
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            <i class="bi bi-check-circle me-2"></i>确认转账
+                        </button>
+                        <a href="{{ url_for('user_dashboard') }}" class="btn btn-outline-secondary btn-lg ms-3">
+                            <i class="bi bi-x-circle me-2"></i>取消
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 转账记录 -->
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-clock-history me-2"></i>最近转账记录
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="recentTransfers">
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>对方账户</th>
+                                <th>金额</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="4" class="text-center py-4">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">加载中...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 转账确认模态框 -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-shield-check me-2"></i>确认转账
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-4">
+                    <div class="display-1 text-primary mb-3">
+                        <i class="bi bi-currency-exchange"></i>
+                    </div>
+                    <h4>请确认转账信息</h4>
+                </div>
+                
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <table class="table table-borderless mb-0">
+                            <tbody>
+                                <tr>
+                                    <th width="100">转出账户</th>
+                                    <td id="confirmFrom">{{ current_user.card_number }}</td>
+                                </tr>
+                                <tr>
+                                    <th>转入账户</th>
+                                    <td id="confirmTo">--</td>
+                                </tr>
+                                <tr>
+                                    <th>转账金额</th>
+                                    <td id="confirmAmount" class="fw-bold fs-5">--</td>
+                                </tr>
+                                <tr>
+                                    <th>转账说明</th>
+                                    <td id="confirmDesc">--</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    转账操作不可撤销，请仔细核对信息。
+                </div>
+                
+                <div class="mb-3">
+                    <label for="transferPassword" class="form-label">交易密码</label>
+                    <input type="password" class="form-control" id="transferPassword" 
+                           placeholder="请输入您的登录密码进行确认">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" onclick="processTransfer()">确认转账</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 转账成功模态框 -->
+<div class="modal fade" id="successModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-body text-center py-5">
+                <div class="display-1 text-success mb-3">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <h3 class="mb-3">转账成功！</h3>
+                <p class="text-muted mb-4">您的转账请求已处理完成</p>
+                
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <p class="mb-1">交易流水号：<span id="successTransactionId" class="fw-bold">--</span></p>
+                        <p class="mb-1">转账金额：<span id="successAmount" class="fw-bold">--</span></p>
+                        <p class="mb-0">转账时间：<span id="successTime" class="fw-bold">--</span></p>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal" onclick="window.location.reload()">
+                        继续转账
+                    </button>
+                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal" 
+                            onclick="window.location.href='{{ url_for('user_dashboard') }}'">
+                        返回首页
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .step-number {
+        transition: all 0.3s ease;
+    }
+    .step-item.active .step-number {
+        background-color: #0d6efd !important;
+        transform: scale(1.1);
+    }
+    .step-title {
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+    .step-item.active .step-title {
+        color: #0d6efd;
+        font-weight: bold;
+    }
+    .step-line.active {
+        background-color: #0d6efd !important;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let transferData = {};
+    let myBalance = 0;
+    
+    // 加载余额信息
+    async function loadBalance() {
+        try {
+            const response = await axios.get('/api/user/info');
+            if (response.data.success) {
+                myBalance = response.data.user.balance;
+                document.getElementById('myBalance').value = 
+                    myBalance.toLocaleString('zh-CN', {minimumFractionDigits: 2});
+            }
+        } catch (error) {
+            console.error('加载余额失败:', error);
+        }
+    }
+    
+    // 验证对方账户
+    async function verifyAccount() {
+        const cardNumber = document.getElementById('toCard').value.trim();
+        
+        if (!cardNumber) {
+            showMessage('warning', '请输入对方银行卡号');
+            return;
+        }
+        
+        if (cardNumber === '{{ current_user.card_number }}') {
+            showMessage('warning', '不能向自己转账');
+            document.getElementById('accountInfo').innerHTML = 
+                '<span class="text-danger">不能向自己转账</span>';
+            return;
+        }
+        
+        document.getElementById('accountInfo').innerHTML = 
+            '<span class="text-muted"><i class="spinner-border spinner-border-sm me-2"></i>验证中...</span>';
+        
+        try {
+            const response = await axios.get(`/api/transaction/check-card/${cardNumber}`);
+            const infoDiv = document.getElementById('accountInfo');
+            
+            if (response.data.success) {
+                if (response.data.exists) {
+                    infoDiv.innerHTML = `
+                        <span class="text-success">
+                            <i class="bi bi-check-circle me-2"></i>
+                            账户验证成功 ${response.data.real_name ? '· 户主：' + response.data.real_name : ''}
+                        </span>
+                    `;
+                    
+                    // 更新转账摘要
+                    updateTransferSummary();
+                } else {
+                    infoDiv.innerHTML = `
+                        <span class="text-danger">
+                            <i class="bi bi-x-circle me-2"></i>
+                            账户不存在，请检查卡号
+                        </span>
+                    `;
+                }
+            } else {
+                infoDiv.innerHTML = `
+                    <span class="text-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        ${response.data.message}
+                    </span>
+                `;
+            }
+        } catch (error) {
+            console.error('验证账户失败:', error);
+            document.getElementById('accountInfo').innerHTML = 
+                '<span class="text-danger">验证失败，请检查网络</span>';
+        }
+    }
+    
+    // 更新转账摘要
+    function updateTransferSummary() {
+        const toCard = document.getElementById('toCard').value.trim();
+        const amount = parseFloat(document.getElementById('amount').value) || 0;
+        const description = document.getElementById('description').value.trim();
+        
+        if (toCard && amount > 0) {
+            // 更新摘要显示
+            document.getElementById('summaryTo').textContent = toCard;
+            document.getElementById('summaryAmount').textContent = '¥' + amount.toFixed(2);
+            document.getElementById('summaryDesc').textContent = description || '--';
+            
+            // 显示摘要卡片
+            document.getElementById('transferSummary').style.display = 'block';
+        }
+    }
+    
+    // 提交转账表单
+    function submitTransfer(event) {
+        event.preventDefault();
+        
+        // 收集表单数据
+        const toCard = document.getElementById('toCard').value.trim();
+        const amount = parseFloat(document.getElementById('amount').value);
+        const description = document.getElementById('description').value.trim();
+        
+        // 验证数据
+        if (!toCard) {
+            showMessage('warning', '请输入对方银行卡号');
+            return;
+        }
+        
+        if (!amount || amount <= 0) {
+            showMessage('warning', '请输入正确的转账金额');
+            return;
+        }
+        
+        if (amount > 1000000) {
+            showMessage('warning', '单笔转账金额不能超过1,000,000元');
+            return;
+        }
+        
+        if (amount > myBalance) {
+            showMessage('warning', '余额不足');
+            return;
+        }
+        
+        // 保存转账数据
+        transferData = { toCard, amount, description };
+        
+        // 更新确认模态框
+        document.getElementById('confirmTo').textContent = toCard;
+        document.getElementById('confirmAmount').textContent = '¥' + amount.toFixed(2);
+        document.getElementById('confirmDesc').textContent = description || '--';
+        
+        // 显示确认模态框
+        const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+        modal.show();
+    }
+    
+    // 处理转账
+    async function processTransfer() {
+        const password = document.getElementById('transferPassword').value;
+        
+        if (!password) {
+            showMessage('warning', '请输入交易密码');
+            return;
+        }
+        
+        // 验证密码
+        try {
+            // 先验证密码（这里使用登录验证）
+            const loginResponse = await axios.post('/api/auth/user/login', {
+                username: '{{ current_user.username }}',
+                password: password
+            });
+            
+            if (!loginResponse.data.success) {
+                showMessage('danger', '密码错误');
+                return;
+            }
+            
+            // 执行转账
+            const transferResponse = await axios.post('/api/transaction/transfer', transferData);
+            
+            if (transferResponse.data.success) {
+                // 关闭确认模态框
+                const confirmModal = bootstrap.Modal.getInstance(document.getElementById('confirmModal'));
+                confirmModal.hide();
+                
+                // 显示成功模态框
+                const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+                
+                // 更新成功信息
+                const data = transferResponse.data.transaction;
+                document.getElementById('successTransactionId').textContent = data.transaction_id;
+                document.getElementById('successAmount').textContent = '¥' + data.amount.toFixed(2);
+                document.getElementById('successTime').textContent = new Date().toLocaleString('zh-CN');
+                
+                successModal.show();
+                
+                // 重置表单
+                document.getElementById('transferForm').reset();
+                document.getElementById('transferSummary').style.display = 'none';
+                document.getElementById('accountInfo').innerHTML = '';
+                
+                // 重新加载余额
+                loadBalance();
+                loadRecentTransfers();
+            } else {
+                showMessage('danger', transferResponse.data.message || '转账失败');
+            }
+        } catch (error) {
+            console.error('转账处理失败:', error);
+            if (error.response) {
+                showMessage('danger', error.response.data.message || '转账失败');
+            } else {
+                showMessage('danger', '网络错误，请检查连接');
+            }
+        }
+    }
+    
+    // 加载最近转账记录
+    async function loadRecentTransfers() {
+        try {
+            const response = await axios.get('/api/user/transactions?page=1&per_page=5&type=transfer');
+            const tbody = document.querySelector('#recentTransfers tbody');
+            
+            if (response.data.success && response.data.transactions.length > 0) {
+                let html = '';
+                response.data.transactions.forEach(transaction => {
+                    const date = new Date(transaction.created_at);
+                    const timeStr = date.toLocaleDateString('zh-CN') + ' ' + 
+                                    date.toLocaleTimeString('zh-CN', {hour: '2-digit', minute:'2-digit'});
+                    
+                    const amount = parseFloat(transaction.amount).toFixed(2);
+                    let counterparty = '';
+                    let amountClass = '';
+                    
+                    if (transaction.direction === 'out') {
+                        counterparty = transaction.to_card ? '尾号' + transaction.to_card.slice(-4) : '--';
+                        amountClass = 'text-danger';
+                        amountDisplay = '-' + amount;
+                    } else {
+                        counterparty = transaction.from_card ? '尾号' + transaction.from_card.slice(-4) : '--';
+                        amountClass = 'text-success';
+                        amountDisplay = '+' + amount;
+                    }
+                    
+                    html += `
+                        <tr>
+                            <td>${timeStr}</td>
+                            <td>${counterparty}</td>
+                            <td class="fw-bold ${amountClass}">${amountDisplay}</td>
+                            <td><span class="badge bg-success">成功</span></td>
+                        </tr>
+                    `;
+                });
+                
+                tbody.innerHTML = html;
+            } else {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="text-center py-4 text-muted">
+                            <i class="bi bi-journal-x fs-1 mb-3 d-block"></i>
+                            暂无转账记录
+                        </td>
+                    </tr>
+                `;
+            }
+        } catch (error) {
+            console.error('加载转账记录失败:', error);
+        }
+    }
+    
+    // 页面加载时执行
+    document.addEventListener('DOMContentLoaded', function() {
+        loadBalance();
+        loadRecentTransfers();
+        
+        // 监听输入变化，更新摘要
+        document.getElementById('toCard').addEventListener('input', updateTransferSummary);
+        document.getElementById('amount').addEventListener('input', updateTransferSummary);
+        document.getElementById('description').addEventListener('input', updateTransferSummary);
+        
+        // 清空确认模态框的密码输入
+        document.getElementById('confirmModal').addEventListener('hidden.bs.modal', function() {
+            document.getElementById('transferPassword').value = '';
+        });
+    });
+</script>
+{% endblock %}

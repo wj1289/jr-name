@@ -1,0 +1,538 @@
+{% extends "layout.html" %}
+
+{% block title %}用户开户 - 银行储蓄管理系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <div class="card border-0 shadow-lg">
+            <div class="card-header bg-white py-3">
+                <h4 class="mb-0">
+                    <i class="bi bi-person-plus me-2"></i>新用户开户
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <!-- 开户步骤 -->
+                <div class="mb-5">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="step-item text-center position-relative" style="flex: 1;">
+                            <div class="step-number bg-primary text-white rounded-circle mx-auto mb-2" 
+                                 style="width: 50px; height: 50px; line-height: 50px; font-size: 1.2rem;">
+                                1
+                            </div>
+                            <div class="step-title fw-bold">填写信息</div>
+                        </div>
+                        <div class="step-line flex-grow-1 mx-2" style="height: 3px; background-color: #0d6efd;"></div>
+                        <div class="step-item text-center position-relative" style="flex: 1;">
+                            <div class="step-number bg-secondary text-white rounded-circle mx-auto mb-2" 
+                                 style="width: 50px; height: 50px; line-height: 50px; font-size: 1.2rem;">
+                                2
+                            </div>
+                            <div class="step-title">确认信息</div>
+                        </div>
+                        <div class="step-line flex-grow-1 mx-2" style="height: 3px; background-color: #dee2e6;"></div>
+                        <div class="step-item text-center position-relative" style="flex: 1;">
+                            <div class="step-number bg-secondary text-white rounded-circle mx-auto mb-2" 
+                                 style="width: 50px; height: 50px; line-height: 50px; font-size: 1.2rem;">
+                                3
+                            </div>
+                            <div class="step-title">完成开户</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 开户表单 -->
+                <form id="createAccountForm" onsubmit="createAccount(event)">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="mb-3 text-primary">
+                                <i class="bi bi-person-badge me-2"></i>基本信息
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <label for="real_name" class="form-label">
+                                    真实姓名
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" id="real_name" 
+                                       placeholder="请输入用户真实姓名" required>
+                                <div class="form-text">必须与身份证信息一致</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="id_card" class="form-label">
+                                    身份证号
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" id="id_card" 
+                                       placeholder="请输入18位身份证号" maxlength="18" required>
+                                <div class="form-text">15位或18位身份证号</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="initial_balance" class="form-label">
+                                    初始余额
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">¥</span>
+                                    <input type="number" class="form-control" id="initial_balance" 
+                                           value="0.00" min="0" step="0.01" required>
+                                </div>
+                                <div class="form-text">开户存款金额，可以为0</div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h5 class="mb-3 text-primary">
+                                <i class="bi bi-telephone me-2"></i>联系信息
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">手机号码</label>
+                                <input type="tel" class="form-control" id="phone" 
+                                       placeholder="请输入11位手机号" maxlength="11">
+                                <div class="form-text">用于账户安全验证和通知</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="email" class="form-label">电子邮箱</label>
+                                <input type="email" class="form-control" id="email" 
+                                       placeholder="请输入电子邮箱">
+                                <div class="form-text">用于接收账户通知</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">开户时间</label>
+                                <input type="text" class="form-control" value="{{ now.strftime('%Y-%m-%d %H:%M:%S') }}" disabled>
+                                <div class="form-text">系统自动记录</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 系统生成信息 -->
+                    <div class="card mt-4 mb-4" id="generatedInfo" style="display: none;">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0">
+                                <i class="bi bi-gear me-2"></i>系统生成信息
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">银行卡号</label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="generated_card_number" readonly>
+                                            <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard('generated_card_number')">
+                                                <i class="bi bi-clipboard"></i>
+                                            </button>
+                                        </div>
+                                        <div class="form-text">系统自动生成，请告知用户妥善保管</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-0">
+                                        <label class="form-label">账户状态</label>
+                                        <input type="text" class="form-control" value="正常" disabled>
+                                        <div class="form-text">开户后账户状态为正常</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 操作按钮 -->
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            <i class="bi bi-check-circle me-2"></i>确认开户
+                        </button>
+                        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-lg ms-3">
+                            <i class="bi bi-x-circle me-2"></i>取消
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 开户记录 -->
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock-history me-2"></i>最近开户记录
+                    </h5>
+                    <button class="btn btn-sm btn-outline-primary" onclick="refreshRecentAccounts()">
+                        <i class="bi bi-arrow-clockwise"></i> 刷新
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="recentAccounts">
+                        <thead>
+                            <tr>
+                                <th>开户时间</th>
+                                <th>姓名</th>
+                                <th>身份证号</th>
+                                <th>银行卡号</th>
+                                <th class="text-end">初始余额</th>
+                                <th>操作员</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="6" class="text-center py-4">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">加载中...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 开户成功模态框 -->
+<div class="modal fade" id="successModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-body p-5 text-center">
+                <div class="display-1 text-success mb-4">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <h2 class="mb-3">开户成功！</h2>
+                <p class="text-muted mb-4">新用户账户已创建成功</p>
+                
+                <!-- 账户信息卡片 -->
+                <div class="card mx-auto mb-4" style="max-width: 500px;">
+                    <div class="card-body">
+                        <div class="account-card bg-light p-4 rounded">
+                            <h5 class="text-center mb-4">新账户信息</h5>
+                            <table class="table table-borderless mb-0">
+                                <tbody>
+                                    <tr>
+                                        <th width="120">姓名</th>
+                                        <td id="successName">--</td>
+                                    </tr>
+                                    <tr>
+                                        <th>身份证号</th>
+                                        <td id="successIdCard">--</td>
+                                    </tr>
+                                    <tr>
+                                        <th>银行卡号</th>
+                                        <td id="successCardNumber" class="fw-bold">--</td>
+                                    </tr>
+                                    <tr>
+                                        <th>初始余额</th>
+                                        <td id="successBalance" class="text-success fw-bold">--</td>
+                                    </tr>
+                                    <tr>
+                                        <th>开户时间</th>
+                                        <td id="successTime">--</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    请告知用户：使用身份证号验证后即可注册并设置登录密码
+                </div>
+                
+                <div class="d-grid gap-2 d-sm-flex justify-content-sm-center mt-4">
+                    <button type="button" class="btn btn-primary px-4" data-bs-dismiss="modal" onclick="window.location.reload()">
+                        <i class="bi bi-plus-circle me-2"></i>继续开户
+                    </button>
+                    <button type="button" class="btn btn-outline-primary px-4" data-bs-dismiss="modal" 
+                            onclick="window.location.href='{{ url_for('admin_dashboard') }}'">
+                        <i class="bi bi-speedometer2 me-2"></i>返回管理面板
+                    </button>
+                    <button type="button" class="btn btn-success px-4" onclick="printAccountInfo()">
+                        <i class="bi bi-printer me-2"></i>打印信息
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .step-item {
+        transition: all 0.3s ease;
+    }
+    .step-number {
+        transition: all 0.3s ease;
+        position: relative;
+        z-index: 2;
+    }
+    .step-item.active .step-number {
+        background-color: #0d6efd !important;
+        transform: scale(1.1);
+        box-shadow: 0 0 0 5px rgba(13, 110, 253, 0.2);
+    }
+    .step-item.active .step-title {
+        color: #0d6efd;
+        font-weight: bold;
+    }
+    .step-line.active {
+        background-color: #0d6efd !important;
+    }
+    .account-card {
+        border-left: 4px solid #0d6efd;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 复制到剪贴板
+    function copyToClipboard(elementId) {
+        const element = document.getElementById(elementId);
+        element.select();
+        element.setSelectionRange(0, 99999); // 移动端兼容
+        document.execCommand('copy');
+        showMessage('success', '已复制到剪贴板');
+    }
+    
+    // 生成随机银行卡号（模拟）
+    function generateCardNumber() {
+        const prefix = '622848';
+        let randomPart = '';
+        for (let i = 0; i < 10; i++) {
+            randomPart += Math.floor(Math.random() * 10);
+        }
+        return prefix + randomPart;
+    }
+    
+    // 刷新最近开户记录
+    async function refreshRecentAccounts() {
+        try {
+            const response = await axios.get('/api/admin/users?page=1&per_page=5&sort_by=created_at&sort_order=desc');
+            const tbody = document.querySelector('#recentAccounts tbody');
+            
+            if (response.data.success && response.data.users.length > 0) {
+                let html = '';
+                response.data.users.forEach(user => {
+                    const date = new Date(user.created_at);
+                    const timeStr = date.toLocaleDateString('zh-CN') + ' ' + 
+                                    date.toLocaleTimeString('zh-CN', {hour: '2-digit', minute:'2-digit'});
+                    
+                    html += `
+                        <tr>
+                            <td>${timeStr}</td>
+                            <td>${user.real_name}</td>
+                            <td><small>${user.id_card}</small></td>
+                            <td><code>${user.card_number}</code></td>
+                            <td class="text-end fw-bold">¥${parseFloat(user.balance).toFixed(2)}</td>
+                            <td><span class="badge bg-info">系统</span></td>
+                        </tr>
+                    `;
+                });
+                
+                tbody.innerHTML = html;
+            } else {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            <i class="bi bi-people fs-1 mb-3 d-block"></i>
+                            暂无开户记录
+                        </td>
+                    </tr>
+                `;
+            }
+        } catch (error) {
+            console.error('加载开户记录失败:', error);
+            showMessage('danger', '加载开户记录失败');
+        }
+    }
+    
+    // 创建账户
+    async function createAccount(event) {
+        event.preventDefault();
+        
+        // 收集表单数据
+        const formData = {
+            real_name: document.getElementById('real_name').value.trim(),
+            id_card: document.getElementById('id_card').value.trim(),
+            initial_balance: parseFloat(document.getElementById('initial_balance').value) || 0,
+            phone: document.getElementById('phone').value.trim() || '',
+            email: document.getElementById('email').value.trim() || ''
+        };
+        
+        // 验证身份证号格式
+        const idCard = formData.id_card;
+        if (!(idCard.length === 15 || idCard.length === 18)) {
+            showMessage('warning', '身份证号应为15位或18位');
+            return;
+        }
+        
+        // 验证初始余额
+        if (formData.initial_balance < 0) {
+            showMessage('warning', '初始余额不能为负数');
+            return;
+        }
+        
+        if (formData.initial_balance > 1000000) {
+            showMessage('warning', '开户金额不能超过1,000,000元');
+            return;
+        }
+        
+        // 验证手机号格式
+        if (formData.phone) {
+            const phonePattern = /^1[3-9]\d{9}$/;
+            if (!phonePattern.test(formData.phone)) {
+                showMessage('warning', '手机号格式不正确');
+                return;
+            }
+        }
+        
+        // 验证邮箱格式
+        if (formData.email) {
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(formData.email)) {
+                showMessage('warning', '邮箱格式不正确');
+                return;
+            }
+        }
+        
+        // 显示生成的信息（模拟）
+        const generatedCardNumber = generateCardNumber();
+        document.getElementById('generated_card_number').value = generatedCardNumber;
+        document.getElementById('generatedInfo').style.display = 'block';
+        
+        // 禁用按钮，显示加载状态
+        const submitBtn = event.target.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>处理中...';
+        submitBtn.disabled = true;
+        
+        try {
+            const response = await axios.post('/api/admin/create-account', formData);
+            
+            if (response.data.success) {
+                // 更新成功模态框信息
+                const account = response.data.account;
+                document.getElementById('successName').textContent = account.real_name;
+                document.getElementById('successIdCard').textContent = account.id_card;
+                document.getElementById('successCardNumber').textContent = account.card_number;
+                document.getElementById('successBalance').textContent = '¥' + parseFloat(account.initial_balance).toFixed(2);
+                document.getElementById('successTime').textContent = new Date().toLocaleString('zh-CN');
+                
+                // 显示成功模态框
+                const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+                successModal.show();
+                
+                // 刷新最近开户记录
+                refreshRecentAccounts();
+            } else {
+                showMessage('danger', response.data.message || '开户失败');
+            }
+        } catch (error) {
+            console.error('开户失败:', error);
+            if (error.response) {
+                showMessage('danger', error.response.data.message || '开户失败');
+            } else {
+                showMessage('danger', '网络错误，请检查连接');
+            }
+        } finally {
+            // 恢复按钮状态
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        }
+    }
+    
+    // 打印账户信息
+    function printAccountInfo() {
+        const printContent = `
+            <html>
+            <head>
+                <title>开户凭证</title>
+                <style>
+                    body { font-family: Arial, sans-serif; padding: 20px; }
+                    .header { text-align: center; margin-bottom: 30px; }
+                    .info-card { border: 2px solid #000; padding: 20px; margin: 20px 0; }
+                    .info-table { width: 100%; border-collapse: collapse; }
+                    .info-table th, .info-table td { padding: 8px; border-bottom: 1px solid #ddd; }
+                    .info-table th { text-align: left; width: 120px; }
+                    .footer { margin-top: 30px; text-align: center; font-size: 12px; color: #666; }
+                    @media print {
+                        .no-print { display: none; }
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <h2>银行储蓄管理系统</h2>
+                    <h3>开户凭证</h3>
+                </div>
+                
+                <div class="info-card">
+                    <table class="info-table">
+                        <tr>
+                            <th>姓名:</th>
+                            <td>${document.getElementById('successName').textContent}</td>
+                        </tr>
+                        <tr>
+                            <th>身份证号:</th>
+                            <td>${document.getElementById('successIdCard').textContent}</td>
+                        </tr>
+                        <tr>
+                            <th>银行卡号:</th>
+                            <td><strong>${document.getElementById('successCardNumber').textContent}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>初始余额:</th>
+                            <td><strong>${document.getElementById('successBalance').textContent}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>开户时间:</th>
+                            <td>${document.getElementById('successTime').textContent}</td>
+                        </tr>
+                        <tr>
+                            <th>操作员:</th>
+                            <td>{{ current_user.real_name }}</td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div class="footer">
+                    <p>此凭证由系统自动生成，仅作为开户记录参考</p>
+                    <p>打印时间: ${new Date().toLocaleString('zh-CN')}</p>
+                </div>
+                
+                <div class="no-print" style="text-align: center; margin-top: 20px;">
+                    <button onclick="window.print()">打印</button>
+                    <button onclick="window.close()">关闭</button>
+                </div>
+            </body>
+            </html>
+        `;
+        
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(printContent);
+        printWindow.document.close();
+        printWindow.focus();
+    }
+    
+    // 页面加载时执行
+    document.addEventListener('DOMContentLoaded', function() {
+        refreshRecentAccounts();
+        
+        // 自动生成预览卡号
+        document.getElementById('real_name').addEventListener('blur', function() {
+            if (this.value && !document.getElementById('generated_card_number').value) {
+                document.getElementById('generated_card_number').value = generateCardNumber();
+                document.getElementById('generatedInfo').style.display = 'block';
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,1210 @@
+{% extends "layout.html" %}
+
+{% block title %}API文档 - 银行储蓄管理系统{% endblock %}
+
+{% block extra_css %}
+<style>
+    .api-endpoint {
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+    
+    .api-header {
+        background-color: #f8f9fa;
+        padding: 15px 20px;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .api-method {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 4px;
+        font-weight: bold;
+        font-size: 0.9rem;
+        margin-right: 10px;
+    }
+    
+    .method-get { background-color: #28a745; color: white; }
+    .method-post { background-color: #007bff; color: white; }
+    .method-put { background-color: #ffc107; color: #212529; }
+    .method-delete { background-color: #dc3545; color: white; }
+    
+    .api-url {
+        font-family: 'Courier New', monospace;
+        background-color: #e9ecef;
+        padding: 10px;
+        border-radius: 4px;
+        margin: 10px 0;
+    }
+    
+    .param-table th {
+        background-color: #f8f9fa;
+    }
+    
+    .example-box {
+        background-color: #f8f9fa;
+        border-left: 4px solid #007bff;
+        padding: 15px;
+        margin: 15px 0;
+        border-radius: 4px;
+    }
+    
+    .example-box pre {
+        margin: 0;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+    
+    .sidebar-sticky {
+        position: sticky;
+        top: 20px;
+    }
+    
+    .nav-pills .nav-link.active {
+        background-color: #007bff;
+    }
+    
+    .response-table {
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- 侧边栏导航 -->
+    <div class="col-lg-3 mb-4">
+        <div class="card border-0 shadow-sm sidebar-sticky">
+            <div class="card-body">
+                <h5 class="card-title mb-3">
+                    <i class="bi bi-book me-2"></i>API文档导航
+                </h5>
+                <div class="nav flex-column nav-pills" id="apiNav" role="tablist">
+                    <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#introduction">
+                        <i class="bi bi-info-circle me-2"></i>介绍
+                    </button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#authentication">
+                        <i class="bi bi-shield-lock me-2"></i>认证接口
+                    </button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#user">
+                        <i class="bi bi-person me-2"></i>用户接口
+                    </button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#transaction">
+                        <i class="bi bi-arrow-left-right me-2"></i>交易接口
+                    </button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#admin">
+                        <i class="bi bi-gear me-2"></i>管理员接口
+                    </button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#system">
+                        <i class="bi bi-cpu me-2"></i>系统接口
+                    </button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#examples">
+                        <i class="bi bi-code-square me-2"></i>代码示例
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主要内容 -->
+    <div class="col-lg-9">
+        <div class="tab-content" id="apiContent">
+            <!-- 介绍 -->
+            <div class="tab-pane fade show active" id="introduction">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <h3 class="card-title mb-4">
+                            <i class="bi bi-info-circle me-2"></i>银行储蓄管理系统 API 文档
+                        </h3>
+                        
+                        <div class="alert alert-info">
+                            <h5><i class="bi bi-lightbulb me-2"></i>欢迎使用API文档</h5>
+                            <p class="mb-0">
+                                本文档提供了银行储蓄管理系统的完整API接口说明，包括请求参数、响应格式和示例代码。
+                            </p>
+                        </div>
+                        
+                        <h5 class="mt-4 mb-3">基础信息</h5>
+                        <table class="table table-bordered">
+                            <tr>
+                                <th width="150">API基础地址</th>
+                                <td><code>http://{{ request.host }}/api</code></td>
+                            </tr>
+                            <tr>
+                                <th>数据格式</th>
+                                <td>JSON</td>
+                            </tr>
+                            <tr>
+                                <th>编码</th>
+                                <td>UTF-8</td>
+                            </tr>
+                            <tr>
+                                <th>认证方式</th>
+                                <td>Session / Token</td>
+                            </tr>
+                            <tr>
+                                <th>跨域支持</th>
+                                <td>已启用</td>
+                            </tr>
+                        </table>
+                        
+                        <h5 class="mt-4 mb-3">通用响应格式</h5>
+                        <div class="example-box">
+                            <h6>成功响应：</h6>
+<pre>{
+    "success": true,
+    "message": "操作成功",
+    "data": {
+        // 具体数据
+    },
+    "timestamp": "2023-12-31T10:30:00.000Z"
+}</pre>
+                        </div>
+                        
+                        <div class="example-box">
+                            <h6>错误响应：</h6>
+<pre>{
+    "success": false,
+    "message": "错误描述",
+    "error": "错误详情",
+    "code": 400,
+    "timestamp": "2023-12-31T10:30:00.000Z"
+}</pre>
+                        </div>
+                        
+                        <h5 class="mt-4 mb-3">状态码说明</h5>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>状态码</th>
+                                    <th>说明</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>200</td><td>请求成功</td></tr>
+                                <tr><td>201</td><td>创建成功</td></tr>
+                                <tr><td>400</td><td>请求参数错误</td></tr>
+                                <tr><td>401</td><td>未授权</td></tr>
+                                <tr><td>403</td><td>禁止访问</td></tr>
+                                <tr><td>404</td><td>资源不存在</td></tr>
+                                <tr><td>429</td><td>请求过于频繁</td></tr>
+                                <tr><td>500</td><td>服务器内部错误</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 认证接口 -->
+            <div class="tab-pane fade" id="authentication">
+                <h3 class="mb-4"><i class="bi bi-shield-lock me-2"></i>认证接口</h3>
+                
+                <!-- 用户注册 -->
+                <div class="api-endpoint">
+                    <div class="api-header">
+                        <span class="api-method method-post">POST</span>
+                        <strong>用户注册</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="api-url">/api/auth/user/register</div>
+                        
+                        <h6>功能说明</h6>
+                        <p>用户注册账户，需要先验证是否已开户（通过身份证号）。</p>
+                        
+                        <h6 class="mt-3">请求参数</h6>
+                        <table class="table param-table">
+                            <thead>
+                                <tr>
+                                    <th>参数</th>
+                                    <th>类型</th>
+                                    <th>必填</th>
+                                    <th>说明</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>id_card</td><td>String</td><td>是</td><td>身份证号（验证是否开户）</td></tr>
+                                <tr><td>username</td><td>String</td><td>是</td><td>用户名（3-20位字母数字下划线）</td></tr>
+                                <tr><td>password</td><td>String</td><td>是</td><td>密码（至少6位）</td></tr>
+                                <tr><td>real_name</td><td>String</td><td>否</td><td>真实姓名</td></tr>
+                                <tr><td>phone</td><td>String</td><td>否</td><td>手机号</td></tr>
+                                <tr><td>email</td><td>String</td><td>否</td><td>邮箱</td></tr>
+                            </tbody>
+                        </table>
+                        
+                        <h6 class="mt-3">请求示例</h6>
+                        <div class="example-box">
+<pre>{
+    "id_card": "110101199001011234",
+    "username": "zhangsan",
+    "password": "Zhangsan123",
+    "real_name": "张三",
+    "phone": "13800138000",
+    "email": "zhangsan@example.com"
+}</pre>
+                        </div>
+                        
+                        <h6 class="mt-3">响应示例</h6>
+                        <div class="example-box">
+<pre>{
+    "success": true,
+    "message": "注册成功",
+    "user": {
+        "card_number": "6228480012345678901",
+        "username": "zhangsan",
+        "real_name": "张三"
+    },
+    "timestamp": "2023-12-31T10:30:00.000Z"
+}</pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 用户登录 -->
+                <div class="api-endpoint">
+                    <div class="api-header">
+                        <span class="api-method method-post">POST</span>
+                        <strong>用户登录</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="api-url">/api/auth/user/login</div>
+                        
+                        <h6>功能说明</h6>
+                        <p>用户登录系统。</p>
+                        
+                        <h6 class="mt-3">请求参数</h6>
+                        <table class="table param-table">
+                            <thead>
+                                <tr>
+                                    <th>参数</th>
+                                    <th>类型</th>
+                                    <th>必填</th>
+                                    <th>说明</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>username</td><td>String</td><td>是</td><td>用户名</td></tr>
+                                <tr><td>password</td><td>String</td><td>是</td><td>密码</td></tr>
+                                <tr><td>remember</td><td>Boolean</td><td>否</td><td>记住登录状态</td></tr>
+                            </tbody>
+                        </table>
+                        
+                        <h6 class="mt-3">响应示例</h6>
+                        <div class="example-box">
+<pre>{
+    "success": true,
+    "message": "登录成功",
+    "user": {
+        "id": 1,
+        "card_number": "6228480012345678901",
+        "username": "zhangsan",
+        "real_name": "张三",
+        "balance": 10000.00,
+        "is_active": true
+    },
+    "is_admin": false,
+    "timestamp": "2023-12-31T10:30:00.000Z"
+}</pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 管理员登录 -->
+                <div class="api-endpoint">
+                    <div class="api-header">
+                        <span class="api-method method-post">POST</span>
+                        <strong>管理员登录</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="api-url">/api/auth/admin/login</div>
+                        
+                        <h6>功能说明</h6>
+                        <p>管理员登录系统。</p>
+                        
+                        <h6 class="mt-3">响应示例</h6>
+                        <div class="example-box">
+<pre>{
+    "success": true,
+    "message": "管理员登录成功",
+    "admin": {
+        "admin_id": "admin001",
+        "username": "admin",
+        "real_name": "系统管理员",
+        "role": "super_admin"
+    },
+    "is_admin": true,
+    "timestamp": "2023-12-31T10:30:00.000Z"
+}</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 用户接口 -->
+            <div class="tab-pane fade" id="user">
+                <h3 class="mb-4"><i class="bi bi-person me-2"></i>用户接口</h3>
+                
+                <!-- 获取用户信息 -->
+                <div class="api-endpoint">
+                    <div class="api-header">
+                        <span class="api-method method-get">GET</span>
+                        <strong>获取用户信息</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="api-url">/api/user/info</div>
+                        
+                        <h6>功能说明</h6>
+                        <p>获取当前登录用户的详细信息。</p>
+                        
+                        <h6 class="mt-3">请求头</h6>
+                        <p>需要登录状态或有效的Session。</p>
+                        
+                        <h6 class="mt-3">响应示例</h6>
+                        <div class="example-box">
+<pre>{
+    "success": true,
+    "user": {
+        "id": 1,
+        "card_number": "6228480012345678901",
+        "username": "zhangsan",
+        "real_name": "张三",
+        "id_card": "110101199001011234",
+        "balance": 10000.00,
+        "phone": "13800138000",
+        "email": "zhangsan@example.com",
+        "is_active": true,
+        "created_at": "2023-12-01T08:00:00.000Z"
+    },
+    "statistics": {
+        "balance": 10000.00,
+        "today_income": 1000.00,
+        "today_expense": 500.00,
+        "total_transactions": 15
+    },
+    "timestamp": "2023-12-31T10:30:00.000Z"
+}</pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 更新用户信息 -->
+                <div class="api-endpoint">
+                    <div class="api-header">
+                        <span class="api-method method-put">PUT</span>
+                        <strong>更新用户信息</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="api-url">/api/user/update</div>
+                        
+                        <h6>功能说明</h6>
+                        <p>更新当前登录用户的个人信息（仅限邮箱和电话）。</p>
+                        
+                        <h6 class="mt-3">请求参数</h6>
+                        <table class="table param-table">
+                            <thead>
+                                <tr>
+                                    <th>参数</th>
+                                    <th>类型</th>
+                                    <th>必填</th>
+                                    <th>说明</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>email</td><td>String</td><td>否</td><td>新邮箱地址</td></tr>
+                                <tr><td>phone</td><td>String</td><td>否</td><td>新手机号</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- 获取交易记录 -->
+                <div class="api-endpoint">
+                    <div class="api-header">
+                        <span class="api-method method-get">GET</span>
+                        <strong>获取交易记录</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="api-url">/api/user/transactions</div>
+                        
+                        <h6>功能说明</h6>
+                        <p>获取当前登录用户的交易记录，支持分页和筛选。</p>
+                        
+                        <h6 class="mt-3">查询参数</h6>
+                        <table class="table param-table">
+                            <thead>
+                                <tr>
+                                    <th>参数</th>
+                                    <th>类型</th>
+                                    <th>必填</th>
+                                    <th>说明</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>page</td><td>Integer</td><td>否</td><td>页码（默认1）</td></tr>
+                                <tr><td>per_page</td><td>Integer</td><td>否</td><td>每页数量（默认10）</td></tr>
+                                <tr><td>type</td><td>String</td><td>否</td><td>交易类型（all/deposit/withdraw/transfer）</td></tr>
+                                <tr><td>search</td><td>String</td><td>否</td><td>搜索关键词</td></tr>
+                                <tr><td>start_date</td><td>String</td><td>否</td><td>开始日期（YYYY-MM-DD）</td></tr>
+                                <tr><td>end_date</td><td>String</td><td>否</td><td>结束日期（YYYY-MM-DD）</td></tr>
+                            </tbody>
+                        </table>
+                        
+                        <h6 class="mt-3">响应示例</h6>
+                        <div class="example-box">
+<pre>{
+    "success": true,
+    "transactions": [
+        {
+            "id": 1,
+            "transaction_id": "T202312310001",
+            "from_card": "6228480012345678901",
+            "to_card": "6228480012345678902",
+            "amount": 100.00,
+            "transaction_type": "transfer",
+            "description": "测试转账",
+            "status": "success",
+            "balance_after": 9900.00,
+            "created_at": "2023-12-31T10:00:00.000Z",
+            "direction": "out"
+        }
+    ],
+    "pagination": {
+        "page": 1,
+        "per_page": 10,
+        "total": 15,
+        "pages": 2
+    },
+    "timestamp": "2023-12-31T10:30:00.000Z"
+}</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 交易接口 -->
+            <div class="tab-pane fade" id="transaction">
+                <h3 class="mb-4"><i class="bi bi-arrow-left-right me-2"></i>交易接口</h3>
+                
+                <!-- 转账 -->
+                <div class="api-endpoint">
+                    <div class="api-header">
+                        <span class="api-method method-post">POST</span>
+                        <strong>转账</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="api-url">/api/transaction/transfer</div>
+                        
+                        <h6>功能说明</h6>
+                        <p>用户转账到另一个账户，验证对方账户存在后更新双方余额。</p>
+                        
+                        <h6 class="mt-3">请求参数</h6>
+                        <table class="table param-table">
+                            <thead>
+                                <tr>
+                                    <th>参数</th>
+                                    <th>类型</th>
+                                    <th>必填</th>
+                                    <th>说明</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>to_card</td><td>String</td><td>是</td><td>对方银行卡号</td></tr>
+                                <tr><td>amount</td><td>Number</td><td>是</td><td>转账金额（大于0）</td></tr>
+                                <tr><td>description</td><td>String</td><td>否</td><td>转账说明</td></tr>
+                            </tbody>
+                        </table>
+                        
+                        <h6 class="mt-3">响应示例</h6>
+                        <div class="example-box">
+<pre>{
+    "success": true,
+    "message": "转账成功",
+    "transaction": {
+        "transaction_id": "T202312310001",
+        "from_card": "6228480012345678901",
+        "to_card": "6228480012345678902",
+        "to_name": "李四",
+        "amount": 100.00,
+        "balance_after": 9900.00,
+        "time": "2023-12-31T10:30:00.000Z"
+    },
+    "timestamp": "2023-12-31T10:30:00.000Z"
+}</pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 验证银行卡号 -->
+                <div class="api-endpoint">
+                    <div class="api-header">
+                        <span class="api-method method-get">GET</span>
+                        <strong>验证银行卡号</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="api-url">/api/transaction/check-card/{card_number}</div>
+                        
+                        <h6>功能说明</h6>
+                        <p>验证银行卡号是否存在（用于转账前的验证）。</p>
+                        
+                        <h6 class="mt-3">路径参数</h6>
+                        <table class="table param-table">
+                            <thead>
+                                <tr>
+                                    <th>参数</th>
+                                    <th>类型</th>
+                                    <th>必填</th>
+                                    <th>说明</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>card_number</td><td>String</td><td>是</td><td>银行卡号</td></tr>
+                            </tbody>
+                        </table>
+                        
+                        <h6 class="mt-3">响应示例</h6>
+                        <div class="example-box">
+<pre>{
+    "success": true,
+    "exists": true,
+    "card_number": "6228480012345678902",
+    "real_name": "李*",
+    "is_active": true,
+    "timestamp": "2023-12-31T10:30:00.000Z"
+}</pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 获取交易详情 -->
+                <div class="api-endpoint">
+                    <div class="api-header">
+                        <span class="api-method method-get">GET</span>
+                        <strong>获取交易详情</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="api-url">/api/transaction/transaction/{transaction_id}</div>
+                        
+                        <h6>功能说明</h6>
+                        <p>获取指定交易的详细信息。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 管理员接口 -->
+            <div class="tab-pane fade" id="admin">
+                <h3 class="mb-4"><i class="bi bi-gear me-2"></i>管理员接口</h3>
+                
+                <!-- 开户 -->
+                <div class="api-endpoint">
+                    <div class="api-header">
+                        <span class="api-method method-post">POST</span>
+                        <strong>开户</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="api-url">/api/admin/create-account</div>
+                        
+                        <h6>功能说明</h6>
+                        <p>管理员为新用户开户，生成银行卡号并设置初始余额。</p>
+                        
+                        <h6 class="mt-3">请求参数</h6>
+                        <table class="table param-table">
+                            <thead>
+                                <tr>
+                                    <th>参数</th>
+                                    <th>类型</th>
+                                    <th>必填</th>
+                                    <th>说明</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>real_name</td><td>String</td><td>是</td><td>真实姓名</td></tr>
+                                <tr><td>id_card</td><td>String</td><td>是</td><td>身份证号（15或18位）</td></tr>
+                                <tr><td>initial_balance</td><td>Number</td><td>否</td><td>初始余额（默认0）</td></tr>
+                                <tr><td>phone</td><td>String</td><td>否</td><td>手机号</td></tr>
+                                <tr><td>email</td><td>String</td><td>否</td><td>邮箱</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- 重置密码 -->
+                <div class="api-endpoint">
+                    <div class="api-header">
+                        <span class="api-method method-post">POST</span>
+                        <strong>重置密码</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="api-url">/api/admin/reset-password</div>
+                        
+                        <h6>功能说明</h6>
+                        <p>管理员重置用户密码。</p>
+                        
+                        <h6 class="mt-3">请求参数</h6>
+                        <table class="table param-table">
+                            <thead>
+                                <tr>
+                                    <th>参数</th>
+                                    <th>类型</th>
+                                    <th>必填</th>
+                                    <th>说明</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>card_number</td><td>String</td><td>是</td><td>银行卡号</td></tr>
+                                <tr><td>new_password</td><td>String</td><td>是</td><td>新密码（至少6位）</td></tr>
+                                <tr><td>reason</td><td>String</td><td>否</td><td>重置原因</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- 获取统计信息 -->
+                <div class="api-endpoint">
+                    <div class="api-header">
+                        <span class="api-method method-get">GET</span>
+                        <strong>获取统计信息</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="api-url">/api/admin/statistics</div>
+                        
+                        <h6>功能说明</h6>
+                        <p>获取银行统计信息（当天存入、支出、总余额等）。</p>
+                    </div>
+                </div>
+                
+                <!-- 获取用户详情 -->
+                <div class="api-endpoint">
+                    <div class="api-header">
+                        <span class="api-method method-get">GET</span>
+                        <strong>获取用户详情</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="api-url">/api/admin/user/{card_number}</div>
+                        
+                        <h6>功能说明</h6>
+                        <p>获取指定用户的详细信息（包括交易记录）。</p>
+                    </div>
+                </div>
+                
+                <!-- 用户列表 -->
+                <div class="api-endpoint">
+                    <div class="api-header">
+                        <span class="api-method method-get">GET</span>
+                        <strong>用户列表</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="api-url">/api/admin/users</div>
+                        
+                        <h6>功能说明</h6>
+                        <p>获取用户列表，支持分页和搜索。</p>
+                        
+                        <h6 class="mt-3">查询参数</h6>
+                        <table class="table param-table">
+                            <thead>
+                                <tr>
+                                    <th>参数</th>
+                                    <th>类型</th>
+                                    <th>必填</th>
+                                    <th>说明</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>page</td><td>Integer</td><td>否</td><td>页码</td></tr>
+                                <tr><td>per_page</td><td>Integer</td><td>否</td><td>每页数量</td></tr>
+                                <tr><td>search</td><td>String</td><td>否</td><td>搜索关键词</td></tr>
+                                <tr><td>sort_by</td><td>String</td><td>否</td><td>排序字段（balance/created_at）</td></tr>
+                                <tr><td>sort_order</td><td>String</td><td>否</td><td>排序顺序（asc/desc）</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- 操作日志 -->
+                <div class="api-endpoint">
+                    <div class="api-header">
+                        <span class="api-method method-get">GET</span>
+                        <strong>操作日志</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="api-url">/api/admin/operation-logs</div>
+                        
+                        <h6>功能说明</h6>
+                        <p>获取管理员操作日志。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 系统接口 -->
+            <div class="tab-pane fade" id="system">
+                <h3 class="mb-4"><i class="bi bi-cpu me-2"></i>系统接口</h3>
+                
+                <!-- 健康检查 -->
+                <div class="api-endpoint">
+                    <div class="api-header">
+                        <span class="api-method method-get">GET</span>
+                        <strong>健康检查</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="api-url">/api/health</div>
+                        
+                        <h6>功能说明</h6>
+                        <p>检查系统健康状态，包括数据库连接等。</p>
+                        
+                        <h6 class="mt-3">响应示例</h6>
+                        <div class="example-box">
+<pre>{
+    "status": "healthy",
+    "database": "✅ 数据库连接正常",
+    "environment": "development",
+    "timestamp": "2023-12-31T10:30:00.000Z",
+    "version": "1.0.0",
+    "uptime": "2 days, 5 hours, 30 minutes"
+}</pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 数据库信息 -->
+                <div class="api-endpoint">
+                    <div class="api-header">
+                        <span class="api-method method-get">GET</span>
+                        <strong>数据库信息</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="api-url">/api/db-info</div>
+                        
+                        <h6>功能说明</h6>
+                        <p>获取数据库连接信息（仅开发环境可用）。</p>
+                        
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            此接口仅在生产环境中禁用，开发环境用于调试。
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 检查登录状态 -->
+                <div class="api-endpoint">
+                    <div class="api-header">
+                        <span class="api-method method-get">GET</span>
+                        <strong>检查登录状态</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="api-url">/api/auth/check-login</div>
+                        
+                        <h6>功能说明</h6>
+                        <p>检查当前用户的登录状态。</p>
+                        
+                        <h6 class="mt-3">响应示例</h6>
+                        <div class="example-box">
+<pre>{
+    "success": true,
+    "is_logged_in": true,
+    "is_admin": false,
+    "user": {
+        "id": 1,
+        "card_number": "6228480012345678901",
+        "username": "zhangsan",
+        "real_name": "张三"
+    },
+    "timestamp": "2023-12-31T10:30:00.000Z"
+}</pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 退出登录 -->
+                <div class="api-endpoint">
+                    <div class="api-header">
+                        <span class="api-method method-post">POST</span>
+                        <strong>退出登录</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="api-url">/api/auth/logout</div>
+                        
+                        <h6>功能说明</h6>
+                        <p>退出当前登录状态。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 代码示例 -->
+            <div class="tab-pane fade" id="examples">
+                <h3 class="mb-4"><i class="bi bi-code-square me-2"></i>代码示例</h3>
+                
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">JavaScript (Fetch API)</h5>
+                        
+                        <div class="mb-4">
+                            <h6>用户登录示例：</h6>
+                            <div class="example-box">
+<pre>async function userLogin(username, password) {
+    try {
+        const response = await fetch('/api/auth/user/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                username: username,
+                password: password
+            }),
+            credentials: 'include'  // 包含cookie
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            console.log('登录成功:', data.user);
+            return data;
+        } else {
+            console.error('登录失败:', data.message);
+            return data;
+        }
+    } catch (error) {
+        console.error('请求失败:', error);
+        return { success: false, message: '网络错误' };
+    }
+}</pre>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6>转账示例：</h6>
+                            <div class="example-box">
+<pre>async function transferMoney(toCard, amount, description) {
+    try {
+        const response = await fetch('/api/transaction/transfer', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                to_card: toCard,
+                amount: amount,
+                description: description || ''
+            }),
+            credentials: 'include'
+        });
+        
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        return { success: false, message: '网络错误' };
+    }
+}</pre>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6>获取交易记录示例：</h6>
+                            <div class="example-box">
+<pre>async function getTransactions(page = 1, filters = {}) {
+    const params = new URLSearchParams({
+        page: page,
+        per_page: 10,
+        ...filters
+    });
+    
+    try {
+        const response = await fetch(`/api/user/transactions?${params}`, {
+            method: 'GET',
+            credentials: 'include'
+        });
+        
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        return { success: false, message: '网络错误' };
+    }
+}</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Python (Requests)</h5>
+                        
+                        <div class="mb-4">
+                            <h6>管理员开户示例：</h6>
+                            <div class="example-box">
+<pre>import requests
+
+def create_account(api_url, admin_token, user_data):
+    headers = {
+        'Content-Type': 'application/json',
+        'Authorization': f'Bearer {admin_token}'
+    }
+    
+    response = requests.post(
+        f'{api_url}/api/admin/create-account',
+        headers=headers,
+        json=user_data
+    )
+    
+    return response.json()
+
+# 使用示例
+user_data = {
+    'real_name': '王五',
+    'id_card': '110101199003031236',
+    'initial_balance': 1000.00,
+    'phone': '13800138000',
+    'email': 'wangwu@example.com'
+}
+
+result = create_account('http://localhost:5000', 'your_admin_token', user_data)
+print(result)</pre>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6>批量处理示例：</h6>
+                            <div class="example-box">
+<pre>import requests
+from concurrent.futures import ThreadPoolExecutor
+
+def batch_reset_passwords(api_url, admin_token, users, new_password):
+    headers = {
+        'Authorization': f'Bearer {admin_token}'
+    }
+    
+    def reset_password(card_number):
+        response = requests.post(
+            f'{api_url}/api/admin/reset-password',
+            headers=headers,
+            json={
+                'card_number': card_number,
+                'new_password': new_password,
+                'reason': '批量重置'
+            }
+        )
+        return response.json()
+    
+    # 使用线程池并行处理
+    with ThreadPoolExecutor(max_workers=5) as executor:
+        results = list(executor.map(reset_password, users))
+    
+    return results</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">错误处理示例</h5>
+                        
+                        <div class="example-box">
+<pre>async function makeRequestWithRetry(url, options, maxRetries = 3) {
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        try {
+            const response = await fetch(url, options);
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(data.message || `HTTP ${response.status}`);
+            }
+            
+            return data;
+            
+        } catch (error) {
+            if (attempt === maxRetries) {
+                throw error;
+            }
+            
+            // 等待一段时间后重试
+            await new Promise(resolve => 
+                setTimeout(resolve, 1000 * attempt)
+            );
+            
+            console.log(`请求失败，第${attempt}次重试:`, error.message);
+        }
+    }
+}
+
+// 使用示例
+try {
+    const result = await makeRequestWithRetry('/api/transaction/transfer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            to_card: '6228480012345678902',
+            amount: 100.00
+        }),
+        credentials: 'include'
+    });
+    
+    console.log('操作成功:', result);
+    
+} catch (error) {
+    console.error('最终失败:', error.message);
+    alert('操作失败，请稍后重试');
+}</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 快速测试工具 -->
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-body">
+                <h5 class="card-title mb-3">
+                    <i class="bi bi-lightning-charge me-2"></i>API快速测试
+                </h5>
+                
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h6 class="card-title">健康检查</h6>
+                                <button class="btn btn-sm btn-outline-primary w-100" onclick="testAPI('health')">
+                                    测试 /api/health
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h6 class="card-title">验证账户</h6>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" class="form-control" id="testCardNumber" 
+                                           placeholder="银行卡号" value="6228480012345678901">
+                                    <button class="btn btn-outline-primary" onclick="testAPI('check-card')">
+                                        测试
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h6 class="card-title">登录状态</h6>
+                                <button class="btn btn-sm btn-outline-info w-100" onclick="testAPI('check-login')">
+                                    测试登录状态
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="apiTestResult" class="mt-3" style="display: none;">
+                    <!-- 测试结果显示在这里 -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // API测试功能
+    async function testAPI(endpoint) {
+        const resultDiv = document.getElementById('apiTestResult');
+        resultDiv.style.display = 'block';
+        
+        let url = '';
+        let method = 'GET';
+        let data = null;
+        
+        switch(endpoint) {
+            case 'health':
+                url = '/api/health';
+                break;
+            case 'check-card':
+                const cardNumber = document.getElementById('testCardNumber').value;
+                if (!cardNumber) {
+                    showMessage('warning', '请输入银行卡号');
+                    return;
+                }
+                url = `/api/transaction/check-card/${cardNumber}`;
+                break;
+            case 'check-login':
+                url = '/api/auth/check-login';
+                break;
+        }
+        
+        resultDiv.innerHTML = `
+            <div class="alert alert-info">
+                <i class="bi bi-hourglass-split me-2"></i>
+                正在测试 ${url}...
+            </div>
+        `;
+        
+        try {
+            const response = await fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'include'
+            });
+            
+            const result = await response.json();
+            
+            resultDiv.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <strong>测试结果：${url}</strong>
+                        <span class="badge ${response.ok ? 'bg-success' : 'bg-danger'} ms-2">
+                            ${response.status} ${response.statusText}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <pre class="mb-0" style="max-height: 300px; overflow-y: auto;">${JSON.stringify(result, null, 2)}</pre>
+                    </div>
+                </div>
+            `;
+            
+        } catch (error) {
+            resultDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    测试失败：${error.message}
+                </div>
+            `;
+        }
+    }
+    
+    // 页面加载时执行
+    document.addEventListener('DOMContentLoaded', function() {
+        // 激活当前导航项
+        const navPills = document.querySelectorAll('.nav-pills .nav-link');
+        navPills.forEach(pill => {
+            pill.addEventListener('click', function() {
+                navPills.forEach(p => p.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+        
+        // 为所有代码块添加复制按钮
+        document.querySelectorAll('pre').forEach(pre => {
+            const button = document.createElement('button');
+            button.className = 'btn btn-sm btn-outline-secondary position-absolute top-0 end-0 m-2';
+            button.innerHTML = '<i class="bi bi-clipboard"></i>';
+            button.onclick = function() {
+                const code = pre.textContent;
+                navigator.clipboard.writeText(code).then(() => {
+                    showMessage('success', '代码已复制到剪贴板');
+                });
+            };
+            
+            const wrapper = document.createElement('div');
+            wrapper.className = 'position-relative';
+            pre.parentNode.insertBefore(wrapper, pre);
+            wrapper.appendChild(pre);
+            wrapper.appendChild(button);
+        });
+    });
+</script>
+{% endblock %}

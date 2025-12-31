@@ -1,0 +1,548 @@
+{% extends "layout.html" %}
+
+{% block title %}管理面板 - 银行储蓄管理系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- 侧边栏 -->
+    <div class="col-md-3 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <div class="avatar-circle bg-primary text-white mx-auto mb-3">
+                        <i class="bi bi-shield-check fs-1"></i>
+                    </div>
+                    <h5 class="mb-1">{{ current_user.real_name }}</h5>
+                    <p class="text-muted mb-0">
+                        <span class="badge bg-info">{{ current_user.role }}</span>
+                    </p>
+                    <small class="text-muted">{{ current_user.admin_id }}</small>
+                </div>
+                
+                <div class="list-group list-group-flush">
+                    <a href="{{ url_for('admin_dashboard') }}" class="list-group-item list-group-item-action active">
+                        <i class="bi bi-speedometer2 me-2"></i>管理面板
+                    </a>
+                    <a href="{{ url_for('create_account_page') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-person-plus me-2"></i>用户开户
+                    </a>
+                    <a href="{{ url_for('reset_password_page') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-key me-2"></i>密码重置
+                    </a>
+                    <a href="{{ url_for('user_list_page') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-people me-2"></i>用户管理
+                    </a>
+                    <a href="{{ url_for('statistics_page') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-graph-up me-2"></i>数据统计
+                    </a>
+                    <a href="{{ url_for('admin_logs_page') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-journal-text me-2"></i>操作日志
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 快捷操作 -->
+        <div class="card border-0 shadow-sm mt-3">
+            <div class="card-header bg-white">
+                <h6 class="mb-0"><i class="bi bi-lightning-charge me-2"></i>快捷操作</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('create_account_page') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-person-plus me-2"></i>快速开户
+                    </a>
+                    <button class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#quickStatsModal">
+                        <i class="bi bi-graph-up me-2"></i>实时统计
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主内容区 -->
+    <div class="col-md-9">
+        <!-- 欢迎横幅 -->
+        <div class="card border-0 shadow-sm bg-gradient-primary text-white mb-4">
+            <div class="card-body p-4">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h2 class="card-title mb-3">
+                            <i class="bi bi-shield-check me-2"></i>管理面板
+                        </h2>
+                        <p class="card-text mb-0 opacity-75">
+                            欢迎回来，{{ current_user.real_name }}管理员<br>
+                            今天是 {{ now.strftime('%Y年%m月%d日') }}
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <div class="display-4 opacity-50">
+                            <i class="bi bi-bank2"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 关键指标 -->
+        <div class="row mb-4">
+            <div class="col-md-3 col-6 mb-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0">
+                                <div class="bg-primary bg-opacity-10 p-3 rounded">
+                                    <i class="bi bi-people fs-3 text-primary"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="card-subtitle text-muted mb-1">总用户数</h6>
+                                <h3 class="card-title mb-0" id="totalUsers">--</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 col-6 mb-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0">
+                                <div class="bg-success bg-opacity-10 p-3 rounded">
+                                    <i class="bi bi-cash-stack fs-3 text-success"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="card-subtitle text-muted mb-1">总存款余额</h6>
+                                <h3 class="card-title mb-0" id="totalBalance">--</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 col-6 mb-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0">
+                                <div class="bg-info bg-opacity-10 p-3 rounded">
+                                    <i class="bi bi-arrow-up-circle fs-3 text-info"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="card-subtitle text-muted mb-1">今日存入</h6>
+                                <h3 class="card-title mb-0" id="todayDeposit">--</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 col-6 mb-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0">
+                                <div class="bg-warning bg-opacity-10 p-3 rounded">
+                                    <i class="bi bi-arrow-down-circle fs-3 text-warning"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="card-subtitle text-muted mb-1">今日支出</h6>
+                                <h3 class="card-title mb-0" id="todayWithdraw">--</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 今日统计 -->
+        <div class="row mb-4">
+            <div class="col-md-6 mb-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0">
+                            <i class="bi bi-bar-chart me-2"></i>今日资金流向
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="todayFlowChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 mb-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0">
+                            <i class="bi bi-calendar-check me-2"></i>今日交易统计
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-6 mb-3">
+                                <div class="p-3 bg-light rounded">
+                                    <div class="display-6 text-primary" id="todayTransactions">0</div>
+                                    <small class="text-muted">交易笔数</small>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="p-3 bg-light rounded">
+                                    <div class="display-6 text-success" id="activeUsers">0</div>
+                                    <small class="text-muted">活跃用户</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-3 bg-light rounded">
+                                    <div class="display-6 text-info" id="netFlow">0</div>
+                                    <small class="text-muted">净流入</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-3 bg-light rounded">
+                                    <div class="display-6 text-warning" id="avgTransaction">0</div>
+                                    <small class="text-muted">均交易额</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 最近操作 -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">
+                        <i class="bi bi-clock-history me-2"></i>最近操作记录
+                    </h6>
+                    <a href="{{ url_for('admin_logs_page') }}" class="btn btn-sm btn-outline-primary">
+                        查看全部
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="recentLogs">
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>操作类型</th>
+                                <th>目标账户</th>
+                                <th>操作员</th>
+                                <th>IP地址</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" class="text-center py-4">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">加载中...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 用户状态 -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">
+                        <i class="bi bi-people me-2"></i>用户状态概览
+                    </h6>
+                    <a href="{{ url_for('user_list_page') }}" class="btn btn-sm btn-outline-primary">
+                        管理用户
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="card bg-primary text-white mb-3">
+                            <div class="card-body text-center">
+                                <div class="display-4 mb-2" id="activeCount">--</div>
+                                <div>正常账户</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-warning text-white mb-3">
+                            <div class="card-body text-center">
+                                <div class="display-4 mb-2" id="inactiveCount">--</div>
+                                <div>冻结账户</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-info text-white mb-3">
+                            <div class="card-body text-center">
+                                <div class="display-4 mb-2" id="todayNew">--</div>
+                                <div>今日新增</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 实时统计模态框 -->
+<div class="modal fade" id="quickStatsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-graph-up me-2"></i>实时统计数据
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="card-title">资金分布</h6>
+                                <canvas id="balanceDistributionChart" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="card-title">交易类型分布</h6>
+                                <canvas id="transactionTypeChart" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-3">
+                    <button class="btn btn-primary" onclick="refreshStats()">
+                        <i class="bi bi-arrow-clockwise me-2"></i>刷新数据
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .avatar-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    }
+    .card {
+        transition: all 0.3s ease;
+    }
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,.15)!important;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    let todayFlowChart = null;
+    let balanceDistributionChart = null;
+    let transactionTypeChart = null;
+    
+    // 加载统计数据
+    async function loadStatistics() {
+        try {
+            const response = await axios.get('/api/admin/statistics');
+            if (response.data.success) {
+                const stats = response.data.statistics;
+                
+                // 更新关键指标
+                document.getElementById('totalBalance').textContent = 
+                    '¥' + stats.total_balance.toLocaleString('zh-CN', {minimumFractionDigits: 2});
+                document.getElementById('todayDeposit').textContent = 
+                    '¥' + stats.today_deposit.toLocaleString('zh-CN', {minimumFractionDigits: 2});
+                document.getElementById('todayWithdraw').textContent = 
+                    '¥' + stats.today_withdraw.toLocaleString('zh-CN', {minimumFractionDigits: 2});
+                document.getElementById('todayTransactions').textContent = stats.today_transactions;
+                document.getElementById('activeUsers').textContent = stats.active_users;
+                document.getElementById('netFlow').textContent = 
+                    '¥' + stats.today_net_flow.toLocaleString('zh-CN', {minimumFractionDigits: 2});
+                document.getElementById('avgTransaction').textContent = 
+                    stats.today_transactions > 0 ? 
+                    '¥' + ((stats.today_deposit + stats.today_withdraw) / stats.today_transactions).toFixed(2) : 
+                    '¥0.00';
+                
+                // 更新图表
+                updateTodayFlowChart(stats.today_deposit, stats.today_withdraw);
+            }
+        } catch (error) {
+            console.error('加载统计数据失败:', error);
+        }
+    }
+    
+    // 加载用户统计
+    async function loadUserStats() {
+        try {
+            const response = await axios.get('/api/admin/users');
+            if (response.data.success) {
+                const users = response.data.users;
+                document.getElementById('totalUsers').textContent = users.length;
+                
+                // 统计活跃和冻结用户
+                const activeCount = users.filter(u => u.is_active).length;
+                const inactiveCount = users.length - activeCount;
+                
+                document.getElementById('activeCount').textContent = activeCount;
+                document.getElementById('inactiveCount').textContent = inactiveCount;
+                
+                // 统计今日新增用户
+                const today = new Date().toISOString().split('T')[0];
+                const todayNew = users.filter(u => {
+                    const userDate = new Date(u.created_at).toISOString().split('T')[0];
+                    return userDate === today;
+                }).length;
+                
+                document.getElementById('todayNew').textContent = todayNew;
+            }
+        } catch (error) {
+            console.error('加载用户统计失败:', error);
+        }
+    }
+    
+    // 加载操作日志
+    async function loadRecentLogs() {
+        try {
+            const response = await axios.get('/api/admin/operation-logs?page=1&per_page=5');
+            const tbody = document.querySelector('#recentLogs tbody');
+            
+            if (response.data.success && response.data.logs.length > 0) {
+                let html = '';
+                response.data.logs.forEach(log => {
+                    const date = new Date(log.created_at);
+                    const timeStr = date.toLocaleDateString('zh-CN') + ' ' + 
+                                    date.toLocaleTimeString('zh-CN', {hour: '2-digit', minute:'2-digit'});
+                    
+                    // 操作类型翻译
+                    let operationText = log.operation_type;
+                    switch(log.operation_type) {
+                        case 'create_account':
+                            operationText = '开户';
+                            break;
+                        case 'reset_password':
+                            operationText = '重置密码';
+                            break;
+                        case 'update_user_status':
+                            operationText = '更新状态';
+                            break;
+                    }
+                    
+                    html += `
+                        <tr>
+                            <td>${timeStr}</td>
+                            <td><span class="badge bg-info">${operationText}</span></td>
+                            <td>${log.target_card || '--'}</td>
+                            <td>${log.admin_id}</td>
+                            <td><small>${log.ip_address || '--'}</small></td>
+                        </tr>
+                    `;
+                });
+                
+                tbody.innerHTML = html;
+            } else {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">
+                            <i class="bi bi-journal-x fs-1 mb-3 d-block"></i>
+                            暂无操作记录
+                        </td>
+                    </tr>
+                `;
+            }
+        } catch (error) {
+            console.error('加载操作日志失败:', error);
+        }
+    }
+    
+    // 更新今日资金流向图表
+    function updateTodayFlowChart(deposit, withdraw) {
+        const ctx = document.getElementById('todayFlowChart').getContext('2d');
+        
+        // 销毁旧图表
+        if (todayFlowChart) {
+            todayFlowChart.destroy();
+        }
+        
+        todayFlowChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['存入', '支出'],
+                datasets: [{
+                    data: [deposit, withdraw],
+                    backgroundColor: [
+                        'rgba(40, 167, 69, 0.8)',
+                        'rgba(255, 193, 7, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(40, 167, 69, 1)',
+                        'rgba(255, 193, 7, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ¥' + context.raw.toLocaleString('zh-CN');
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // 刷新统计数据
+    function refreshStats() {
+        loadStatistics();
+        loadUserStats();
+        loadRecentLogs();
+        showMessage('success', '统计数据已刷新');
+    }
+    
+    // 页面加载时执行
+    document.addEventListener('DOMContentLoaded', function() {
+        loadStatistics();
+        loadUserStats();
+        loadRecentLogs();
+        
+        // 每60秒自动刷新
+        setInterval(loadStatistics, 60000);
+        setInterval(loadRecentLogs, 60000);
+    });
+</script>
+{% endblock %}

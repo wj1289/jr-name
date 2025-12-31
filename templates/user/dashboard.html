@@ -1,0 +1,518 @@
+{% extends "layout.html" %}
+
+{% block title %}我的账户 - 银行储蓄管理系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- 侧边栏 -->
+    <div class="col-md-3 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <div class="avatar-circle bg-primary text-white mx-auto mb-3">
+                        <i class="bi bi-person-circle fs-1"></i>
+                    </div>
+                    <h5 class="mb-1">{{ current_user.real_name }}</h5>
+                    <p class="text-muted mb-0">{{ current_user.username }}</p>
+                </div>
+                
+                <div class="list-group list-group-flush">
+                    <a href="{{ url_for('user_dashboard') }}" class="list-group-item list-group-item-action active">
+                        <i class="bi bi-house-door me-2"></i>账户总览
+                    </a>
+                    <a href="{{ url_for('transfer_page') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-arrow-left-right me-2"></i>转账汇款
+                    </a>
+                    <a href="{{ url_for('transactions_page') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-journal-text me-2"></i>交易记录
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action" data-bs-toggle="modal" data-bs-target="#profileModal">
+                        <i class="bi bi-person-lines-fill me-2"></i>个人信息
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 快速操作 -->
+        <div class="card border-0 shadow-sm mt-3">
+            <div class="card-header bg-white">
+                <h6 class="mb-0"><i class="bi bi-lightning-charge me-2"></i>快速操作</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('transfer_page') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-send me-2"></i>立即转账
+                    </a>
+                    <button class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#checkCardModal">
+                        <i class="bi bi-search me-2"></i>验证账户
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主内容区 -->
+    <div class="col-md-9">
+        <!-- 账户概览 -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <h4 class="card-title mb-4">
+                    <i class="bi bi-wallet2 me-2"></i>账户概览
+                </h4>
+                
+                <!-- 余额卡片 -->
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="card bg-primary text-white h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-subtitle mb-2 opacity-75">账户余额</h6>
+                                        <h2 class="card-title mb-0" id="balanceAmount">加载中...</h2>
+                                    </div>
+                                    <div class="display-4 opacity-50">
+                                        <i class="bi bi-currency-yen"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <small>最后更新: <span id="lastUpdate">--</span></small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 今日统计 -->
+                    <div class="col-md-6">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <div class="card bg-success text-white h-100">
+                                    <div class="card-body p-3">
+                                        <h6 class="card-subtitle mb-1 opacity-75">今日收入</h6>
+                                        <h4 class="card-title mb-0" id="todayIncome">0.00</h4>
+                                        <small class="opacity-75">元</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="card bg-warning text-white h-100">
+                                    <div class="card-body p-3">
+                                        <h6 class="card-subtitle mb-1 opacity-75">今日支出</h6>
+                                        <h4 class="card-title mb-0" id="todayExpense">0.00</h4>
+                                        <small class="opacity-75">元</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 mt-2">
+                                <div class="card bg-info text-white">
+                                    <div class="card-body p-3">
+                                        <h6 class="card-subtitle mb-1 opacity-75">账户状态</h6>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span id="accountStatus">正常</span>
+                                            <i class="bi bi-check-circle-fill"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 账户信息 -->
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <table class="table table-sm">
+                            <tbody>
+                                <tr>
+                                    <th scope="row" width="120">银行卡号</th>
+                                    <td id="cardNumber">{{ current_user.card_number }}</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">开户日期</th>
+                                    <td id="openDate">加载中...</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">身份证号</th>
+                                    <td id="idCard">{{ current_user.id_card }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-sm">
+                            <tbody>
+                                <tr>
+                                    <th scope="row" width="120">手机号码</th>
+                                    <td id="phoneNumber">{{ current_user.phone or '未设置' }}</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">电子邮箱</th>
+                                    <td id="emailAddress">{{ current_user.email or '未设置' }}</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">账户类型</th>
+                                    <td>储蓄账户</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 最近交易 -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-clock-history me-2"></i>最近交易
+                    </h5>
+                    <a href="{{ url_for('transactions_page') }}" class="btn btn-sm btn-outline-primary">
+                        查看全部 <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover" id="recentTransactions">
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>类型</th>
+                                <th>对方账户</th>
+                                <th class="text-end">金额</th>
+                                <th class="text-end">余额</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" class="text-center py-5">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">加载中...</span>
+                                    </div>
+                                    <p class="mt-2 mb-0">正在加载交易记录...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 个人信息模态框 -->
+<div class="modal fade" id="profileModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-person-lines-fill me-2"></i>个人信息
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="profileForm" onsubmit="updateProfile(event)">
+                    <div class="mb-3">
+                        <label class="form-label">真实姓名</label>
+                        <input type="text" class="form-control" value="{{ current_user.real_name }}" disabled>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">身份证号</label>
+                        <input type="text" class="form-control" value="{{ current_user.id_card }}" disabled>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">手机号码</label>
+                        <input type="tel" class="form-control" id="editPhone" 
+                               value="{{ current_user.phone or '' }}" placeholder="请输入手机号">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">电子邮箱</label>
+                        <input type="email" class="form-control" id="editEmail" 
+                               value="{{ current_user.email or '' }}" placeholder="请输入邮箱">
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        姓名和身份证号不能修改，如需修改请联系管理员。
+                    </div>
+                    
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                        <button type="submit" class="btn btn-primary">保存更改</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 验证账户模态框 -->
+<div class="modal fade" id="checkCardModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-search me-2"></i>验证银行账户
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="checkCardNumber" class="form-label">银行卡号</label>
+                    <input type="text" class="form-control" id="checkCardNumber" 
+                           placeholder="请输入要验证的银行卡号">
+                </div>
+                
+                <div id="checkResult" class="mt-3" style="display: none;">
+                    <!-- 验证结果将显示在这里 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                <button type="button" class="btn btn-primary" onclick="checkCardNumber()">验证</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .avatar-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .list-group-item.active {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+    }
+    .card {
+        transition: all 0.3s ease;
+    }
+    .card:hover {
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,.15)!important;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 加载用户信息
+    async function loadUserInfo() {
+        try {
+            const response = await axios.get('/api/user/info');
+            if (response.data.success) {
+                const data = response.data;
+                
+                // 更新余额
+                document.getElementById('balanceAmount').textContent = 
+                    data.user.balance.toLocaleString('zh-CN', {minimumFractionDigits: 2});
+                
+                // 更新今日统计
+                document.getElementById('todayIncome').textContent = 
+                    data.statistics.today_income.toFixed(2);
+                document.getElementById('todayExpense').textContent = 
+                    data.statistics.today_expense.toFixed(2);
+                
+                // 更新账户状态
+                const statusElement = document.getElementById('accountStatus');
+                const statusIcon = statusElement.parentElement.querySelector('i');
+                if (data.user.is_active) {
+                    statusElement.textContent = '正常';
+                    statusIcon.className = 'bi bi-check-circle-fill text-success';
+                } else {
+                    statusElement.textContent = '冻结';
+                    statusIcon.className = 'bi bi-x-circle-fill text-danger';
+                }
+                
+                // 更新开户日期
+                if (data.user.created_at) {
+                    const date = new Date(data.user.created_at);
+                    document.getElementById('openDate').textContent = 
+                        date.toLocaleDateString('zh-CN');
+                }
+                
+                // 更新最后更新时间
+                document.getElementById('lastUpdate').textContent = 
+                    new Date().toLocaleTimeString('zh-CN');
+                
+                // 加载最近交易记录
+                loadRecentTransactions();
+            }
+        } catch (error) {
+            console.error('加载用户信息失败:', error);
+            showMessage('danger', '加载用户信息失败');
+        }
+    }
+    
+    // 加载最近交易记录
+    async function loadRecentTransactions() {
+        try {
+            const response = await axios.get('/api/user/transactions?page=1&per_page=5');
+            const tbody = document.querySelector('#recentTransactions tbody');
+            
+            if (response.data.success && response.data.transactions.length > 0) {
+                let html = '';
+                response.data.transactions.forEach(transaction => {
+                    const date = new Date(transaction.created_at);
+                    const timeStr = date.toLocaleDateString('zh-CN') + ' ' + date.toLocaleTimeString('zh-CN', {hour: '2-digit', minute:'2-digit'});
+                    
+                    // 格式化金额
+                    const amount = parseFloat(transaction.amount).toFixed(2);
+                    const balance = transaction.balance_after ? parseFloat(transaction.balance_after).toFixed(2) : '--';
+                    
+                    // 判断交易类型和方向
+                    let typeText = '';
+                    let typeClass = '';
+                    let counterparty = '--';
+                    
+                    if (transaction.direction === 'out') {
+                        typeText = '转出';
+                        typeClass = 'text-danger';
+                        counterparty = transaction.to_card ? '尾号' + transaction.to_card.slice(-4) : '--';
+                    } else {
+                        typeText = '转入';
+                        typeClass = 'text-success';
+                        counterparty = transaction.from_card ? '尾号' + transaction.from_card.slice(-4) : '--';
+                    }
+                    
+                    html += `
+                        <tr>
+                            <td>${timeStr}</td>
+                            <td><span class="${typeClass}">${typeText}</span></td>
+                            <td>${counterparty}</td>
+                            <td class="text-end fw-bold ${typeClass}">${transaction.direction === 'out' ? '-' : '+'}${amount}</td>
+                            <td class="text-end text-muted">${balance}</td>
+                        </tr>
+                    `;
+                });
+                
+                tbody.innerHTML = html;
+            } else {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="bi bi-journal-x fs-1 mb-3 d-block"></i>
+                            暂无交易记录
+                        </td>
+                    </tr>
+                `;
+            }
+        } catch (error) {
+            console.error('加载交易记录失败:', error);
+            document.querySelector('#recentTransactions tbody').innerHTML = `
+                <tr>
+                    <td colspan="5" class="text-center py-5 text-danger">
+                        <i class="bi bi-exclamation-triangle fs-1 mb-3 d-block"></i>
+                        加载失败
+                    </td>
+                </tr>
+            `;
+        }
+    }
+    
+    // 更新个人信息
+    async function updateProfile(event) {
+        event.preventDefault();
+        
+        const phone = document.getElementById('editPhone').value;
+        const email = document.getElementById('editEmail').value;
+        
+        try {
+            const response = await axios.put('/api/user/update', {
+                phone: phone,
+                email: email
+            });
+            
+            if (response.data.success) {
+                showMessage('success', '个人信息更新成功');
+                
+                // 更新页面显示
+                document.getElementById('phoneNumber').textContent = phone || '未设置';
+                document.getElementById('emailAddress').textContent = email || '未设置';
+                
+                // 关闭模态框
+                const modal = bootstrap.Modal.getInstance(document.getElementById('profileModal'));
+                modal.hide();
+            } else {
+                showMessage('danger', response.data.message);
+            }
+        } catch (error) {
+            console.error('更新个人信息失败:', error);
+            if (error.response) {
+                showMessage('danger', error.response.data.message || '更新失败');
+            } else {
+                showMessage('danger', '网络错误，请检查连接');
+            }
+        }
+    }
+    
+    // 验证银行卡号
+    async function checkCardNumber() {
+        const cardNumber = document.getElementById('checkCardNumber').value.trim();
+        
+        if (!cardNumber) {
+            showMessage('warning', '请输入银行卡号');
+            return;
+        }
+        
+        try {
+            const response = await axios.get(`/api/transaction/check-card/${cardNumber}`);
+            const resultDiv = document.getElementById('checkResult');
+            
+            if (response.data.success) {
+                if (response.data.exists) {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle me-2"></i>
+                            <strong>验证成功！</strong><br>
+                            账户存在，户主：${response.data.real_name}<br>
+                            状态：${response.data.is_active ? '正常' : '冻结'}
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="bi bi-x-circle me-2"></i>
+                            <strong>验证失败！</strong><br>
+                            该银行卡号不存在，请检查后重试。
+                        </div>
+                    `;
+                }
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        ${response.data.message}
+                    </div>
+                `;
+            }
+            
+            resultDiv.style.display = 'block';
+        } catch (error) {
+            console.error('验证银行卡号失败:', error);
+            showMessage('danger', '验证失败，请检查网络连接');
+        }
+    }
+    
+    // 页面加载时执行
+    document.addEventListener('DOMContentLoaded', function() {
+        loadUserInfo();
+        
+        // 每30秒刷新一次余额
+        setInterval(loadUserInfo, 30000);
+        
+        // 清实验证结果当模态框关闭时
+        document.getElementById('checkCardModal').addEventListener('hidden.bs.modal', function() {
+            document.getElementById('checkResult').style.display = 'none';
+            document.getElementById('checkCardNumber').value = '';
+        });
+    });
+</script>
+{% endblock %}
